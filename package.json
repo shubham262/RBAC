@@ -1,0 +1,32 @@
+{
+	"name": "jwt-authentication",
+	"version": "1.0.0",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"start": "node --import ./env.js index.js",
+		"dev": "nodemon --import ./env.js index.js"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/shubham262/jwt-auth-firebase-style.git"
+	},
+	"author": "",
+	"license": "ISC",
+	"bugs": {
+		"url": "https://github.com/shubham262/jwt-auth-firebase-style/issues"
+	},
+	"homepage": "https://github.com/shubham262/jwt-auth-firebase-style#readme",
+	"description": "",
+	"type": "module",
+	"dependencies": {
+		"bcryptjs": "^3.0.3",
+		"cookie-parser": "^1.4.7",
+		"cors": "^2.8.6",
+		"dotenv": "^17.4.2",
+		"express": "^5.2.1",
+		"express-rate-limit": "^8.5.2",
+		"jsonwebtoken": "^9.0.3",
+		"mongoose": "^9.7.2"
+	}
+}
