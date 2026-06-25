@@ -10,7 +10,7 @@ import jwt from "jsonwebtoken";
 const { User, Role, Permission } = db;
 export const registerController = async (req, res) => {
 	try {
-		const { name, email, password, role } = req.body || {};
+		const { name, email, password, role = "student" } = req.body || {};
 
 		if (!name || !email || !password || !role) {
 			return res.status(400).json({
@@ -26,16 +26,27 @@ export const registerController = async (req, res) => {
 			});
 		}
 
+		const roleToInsert = await Role.findOne({ name: role });
+		if (!role) {
+			return res.status(404).json({
+				message: "Provided role does not exist",
+			});
+		}
 		const newUser = await User.create({
 			name,
 			email,
 			password,
+			role: roleToInsert?._id,
 		});
 
 		const tokenPayload = {
 			name,
 			email,
 			userId: newUser?._id,
+			role: {
+				roleId: roleToInsert?._id,
+				roleName: roleToInsert?.name,
+			},
 		};
 
 		const accessToken = createAccessToken(tokenPayload);
@@ -77,7 +88,13 @@ export const loginController = async (req, res) => {
 			});
 		}
 
-		const user = await User.findOne({ email });
+		const user = await User.findOne({ email }).populate({
+			path: "role",
+			populate: {
+				path: "permission",
+				model: "Permission",
+			},
+		});
 
 		if (!user) {
 			return res.status(400).json({
@@ -113,6 +130,10 @@ export const loginController = async (req, res) => {
 			name: user.name,
 			email: user?.email,
 			userId: user?._id,
+			role: {
+				roleId: user?.role?._id,
+				roleName: user?.role?.name,
+			},
 		};
 
 		const accessToken = createAccessToken(tokenPayload);
@@ -137,6 +158,7 @@ export const loginController = async (req, res) => {
 				userId: user?._id,
 			},
 			token: accessToken,
+			userDetails: user,
 		});
 	} catch (error) {
 		console.log("error==>loginController", error);
@@ -287,12 +309,11 @@ export const seedRolesController = async (req, res) => {
 
 			let obj = {
 				...ele,
-				permissions: [...permission],
+				permission: [...permission],
 			};
+			delete obj.permissions;
 			return obj;
 		});
-
-		console.log(rolesToInstert);
 
 		const insertedRoles = await Role.insertMany(rolesToInstert);
 
@@ -302,6 +323,22 @@ export const seedRolesController = async (req, res) => {
 		});
 	} catch (error) {
 		console.log("error==>seedRolesController", error);
+		res.status(500).json({
+			message: "Internal Servor error",
+			error,
+		});
+	}
+};
+
+export const publishController = async (req, res) => {
+	try {
+		const user = req?.user || {};
+
+		return res.status(200).json({
+			message: "testing done",
+		});
+	} catch (error) {
+		console.log("error==>dashboardController", error);
 		res.status(500).json({
 			message: "Internal Servor error",
 			error,
