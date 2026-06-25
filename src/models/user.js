@@ -29,6 +29,10 @@ const userSchema = new Schema({
 		type: Number,
 		default: 0,
 	},
+	role: {
+		type: mongoose.ObjectId,
+		ref: "Role",
+	},
 });
 
 userSchema.pre("save", async function () {

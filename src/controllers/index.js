@@ -1,13 +1,18 @@
-import { createAccessToken, createRefershToken } from "../helper/index.js";
+import {
+	createAccessToken,
+	createRefershToken,
+	roles,
+	permissions,
+} from "../helper/index.js";
 import db from "../models/index.js";
 import jwt from "jsonwebtoken";
 
-const { User } = db;
+const { User, Role, Permission } = db;
 export const registerController = async (req, res) => {
 	try {
-		const { name, email, password } = req.body || {};
+		const { name, email, password, role } = req.body || {};
 
-		if (!name || !email || !password) {
+		if (!name || !email || !password || !role) {
 			return res.status(400).json({
 				message: "Name,email and password is mandatory",
 			});
@@ -262,6 +267,41 @@ export const logOutController = async (req, res) => {
 		});
 	} catch (error) {
 		console.log("error==>logOutController", error);
+		res.status(500).json({
+			message: "Internal Servor error",
+			error,
+		});
+	}
+};
+
+export const seedRolesController = async (req, res) => {
+	try {
+		const insertedPermissions = await Permission.insertMany(permissions);
+
+		const getIdByName = (name) => {
+			return insertedPermissions.filter((ele) => ele?.name === name)?.[0]?._id;
+		};
+		let rolesToInstert = roles.map((ele) => {
+			let permission = ele?.permissions;
+			permission = permission.map((item) => getIdByName(item));
+
+			let obj = {
+				...ele,
+				permissions: [...permission],
+			};
+			return obj;
+		});
+
+		console.log(rolesToInstert);
+
+		const insertedRoles = await Role.insertMany(rolesToInstert);
+
+		return res.status(201).json({
+			message: "Roles and permission addded",
+			insertedRoles,
+		});
+	} catch (error) {
+		console.log("error==>seedRolesController", error);
 		res.status(500).json({
 			message: "Internal Servor error",
 			error,
