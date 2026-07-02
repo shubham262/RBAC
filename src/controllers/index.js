@@ -4,6 +4,8 @@ import {
 	roles,
 	permissions,
 } from "../helper/index.js";
+import { timedQuery } from "../middleware/databaseMetrics.js";
+import { getMetrics } from "../middleware/metrics.js";
 import db from "../models/index.js";
 import jwt from "jsonwebtoken";
 
@@ -18,7 +20,10 @@ export const registerController = async (req, res) => {
 			});
 		}
 
-		const user = await User.findOne({ email });
+		const user = await timedQuery(
+			"registerController==>User.findOne",
+			User.findOne({ email })
+		);
 
 		if (user) {
 			return res.status(400).json({
@@ -26,18 +31,24 @@ export const registerController = async (req, res) => {
 			});
 		}
 
-		const roleToInsert = await Role.findOne({ name: role });
+		const roleToInsert = await timedQuery(
+			"registerController==>Role.findOne",
+			Role.findOne({ name: role })
+		);
 		if (!role) {
 			return res.status(404).json({
 				message: "Provided role does not exist",
 			});
 		}
-		const newUser = await User.create({
-			name,
-			email,
-			password,
-			role: roleToInsert?._id,
-		});
+		const newUser = await timedQuery(
+			"registerController==>User.create",
+			User.create({
+				name,
+				email,
+				password,
+				role: roleToInsert?._id,
+			})
+		);
 
 		const tokenPayload = {
 			name,
@@ -339,6 +350,20 @@ export const publishController = async (req, res) => {
 		});
 	} catch (error) {
 		console.log("error==>dashboardController", error);
+		res.status(500).json({
+			message: "Internal Servor error",
+			error,
+		});
+	}
+};
+
+export const metricsController = async (req, res) => {
+	try {
+		return res.status(200).json({
+			metrics: getMetrics(),
+		});
+	} catch (error) {
+		console.log("error==>metricsController", error);
 		res.status(500).json({
 			message: "Internal Servor error",
 			error,

@@ -7,6 +7,7 @@ import {
 	logOutController,
 	seedRolesController,
 	publishController,
+	metricsController,
 } from "../controllers/index.js";
 import {
 	authCheckMiddleware,
@@ -32,5 +33,7 @@ router.get(
 	permissionCheckMiddleWare(["publish:course"]),
 	publishController
 );
+
+router.get("/health", metricsController);
 
 export default router;
