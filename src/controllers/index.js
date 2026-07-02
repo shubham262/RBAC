@@ -1,3 +1,4 @@
+import { register } from "../config/promethrus.js";
 import {
 	createAccessToken,
 	createRefershToken,
@@ -359,9 +360,12 @@ export const publishController = async (req, res) => {
 
 export const metricsController = async (req, res) => {
 	try {
-		return res.status(200).json({
-			metrics: getMetrics(),
-		});
+		// return res.status(200).json({
+		// 	metrics: getMetrics(),
+		// });
+
+		res.set("Content-Type", register.contentType);
+		res.send(await register.metrics());
 	} catch (error) {
 		console.log("error==>metricsController", error);
 		res.status(500).json({
